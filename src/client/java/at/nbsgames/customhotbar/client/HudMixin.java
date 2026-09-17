@@ -2,7 +2,7 @@ package at.nbsgames.customhotbar.client;
 
 import at.nbsgames.customhotbar.EnumPixelMagicNumbers;
 import at.nbsgames.customhotbar.config.Hotbar3x3Config;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -163,8 +163,8 @@ public abstract class HudMixin {
 	}
 
 
-	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
-	private void drawHotbarTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier _texture, int _x, int _y, int _width, int _height) {
+	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
+	private void drawHotbarTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height) {
 		int centerX = context.guiWidth() / 2;
 		if (this.hotbarConfig.hotbarMode == Hotbar3x3Config.HotbarMode.VANILLA) {
 			context.blitSprite(renderPipeline, HOTBAR_SPRITE, centerX - SINGLE_HOTBAR_WIDTH / 2, context.guiHeight() - SINGLE_HOTBAR_HEIGHT, SINGLE_HOTBAR_WIDTH, SINGLE_HOTBAR_HEIGHT);
@@ -194,8 +194,8 @@ public abstract class HudMixin {
     context.verticalLine(leftX, topY, bottomY, color);
   }
 
-	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
-	private void drawHotbarSelectionTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier _texture, int _x, int _y, int _width, int _height) {
+	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
+	private void drawHotbarSelectionTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height) {
 		int selectedSlot = this.getCameraPlayer().getInventory().getSelectedSlot();
 
 		context.blitSprite(
@@ -229,7 +229,7 @@ public abstract class HudMixin {
 			from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I", ordinal = 4)
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0)
 	)
 	private void modifyOffhandSlotLeft(Args args){
 		if (this.isBottomMiddle()) {
@@ -243,7 +243,7 @@ public abstract class HudMixin {
 			from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I", ordinal = 4)
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1)
 	)
 	private void modifyOffhandSlotRight(Args args){
 		if (this.isBottomMiddle()) {
