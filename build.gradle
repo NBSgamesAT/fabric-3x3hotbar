@@ -101,7 +101,7 @@ modrinth {
 	uploadFile = jar
 	gameVersions = ['26.4']
 	loaders = ['fabric']
-	changelog = ""
+	changelog = rootProject.file("CHANGELOG.md").text
 	dependencies {
 		required.project 'fabric-api'
 		required.project 'cloth-config'
