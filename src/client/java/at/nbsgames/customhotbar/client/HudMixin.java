@@ -2,13 +2,12 @@ package at.nbsgames.customhotbar.client;
 
 import at.nbsgames.customhotbar.EnumPixelMagicNumbers;
 import at.nbsgames.customhotbar.config.Hotbar3x3Config;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.Identifier;
@@ -163,19 +162,19 @@ public abstract class HudMixin {
 	}
 
 
-	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
-	private void drawHotbarTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height) {
-		int centerX = context.guiWidth() / 2;
+	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
+	private void drawHotbarTexture(GuiGraphicsExtractor graphics, GuiPipeline guiPipeline, Identifier location, int x, int y, int width, int height) {
+		int centerX = graphics.guiWidth() / 2;
 		if (this.hotbarConfig.hotbarMode == Hotbar3x3Config.HotbarMode.VANILLA) {
-			context.blitSprite(renderPipeline, HOTBAR_SPRITE, centerX - SINGLE_HOTBAR_WIDTH / 2, context.guiHeight() - SINGLE_HOTBAR_HEIGHT, SINGLE_HOTBAR_WIDTH, SINGLE_HOTBAR_HEIGHT);
+			graphics.blitSprite(guiPipeline, HOTBAR_SPRITE, centerX - SINGLE_HOTBAR_WIDTH / 2, graphics.guiHeight() - SINGLE_HOTBAR_HEIGHT, SINGLE_HOTBAR_WIDTH, SINGLE_HOTBAR_HEIGHT);
 		} else {
-      drawBorderNbs(context, get3x3HotbarTopLeftX(context), get3x3HotbarTopLeftY(context), _3X3_HOTBAR_WIDTH, _3X3_HOTBAR_HEIGHT, 0xff000000);
+      drawBorderNbs(graphics, get3x3HotbarTopLeftX(graphics), get3x3HotbarTopLeftY(graphics), _3X3_HOTBAR_WIDTH, _3X3_HOTBAR_HEIGHT, 0xff000000);
       //context.draw
 			for (int row = 0; row < 3; row++) {
-				context.blitSprite(renderPipeline, HOTBAR_SPRITE,
+				graphics.blitSprite(guiPipeline, HOTBAR_SPRITE,
 					SINGLE_HOTBAR_WIDTH /* source texture width */, SINGLE_HOTBAR_HEIGHT /* source texture height */,
 					HOTBAR_BORDER_THICKNESS + row * SINGLE_HOTBAR_WIDTH_BORDERLESS / 3 /* u */, HOTBAR_BORDER_THICKNESS /* v */,
-					get3x3HotbarTopLeftX(context) + HOTBAR_BORDER_THICKNESS, get3x3HotbarTopLeftY(context) + HOTBAR_BORDER_THICKNESS + row * HOTBAR_SLOT_SIZE,
+					get3x3HotbarTopLeftX(graphics) + HOTBAR_BORDER_THICKNESS, get3x3HotbarTopLeftY(graphics) + HOTBAR_BORDER_THICKNESS + row * HOTBAR_SLOT_SIZE,
 					_3X3_HOTBAR_WIDTH_BORDERLESS /* texture output width */, HOTBAR_SLOT_SIZE /* texture output height */
 				);
 			}
@@ -194,32 +193,32 @@ public abstract class HudMixin {
     context.verticalLine(leftX, topY, bottomY, color);
   }
 
-	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
-	private void drawHotbarSelectionTexture(GuiGraphicsExtractor context, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height) {
+	@Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
+	private void drawHotbarSelectionTexture(GuiGraphicsExtractor graphics, GuiPipeline guiPipeline, Identifier location, int x, int y, int width, int height) {
 		int selectedSlot = this.getCameraPlayer().getInventory().getSelectedSlot();
 
-		context.blitSprite(
-      renderPipeline, HOTBAR_SELECTION_SPRITE, getHotbarSlotTopLeftX(context, selectedSlot) - 2, getHotbarSlotTopLeftY(context, selectedSlot) - 2, 24, 23
+		graphics.blitSprite(
+			guiPipeline, HOTBAR_SELECTION_SPRITE, getHotbarSlotTopLeftX(graphics, selectedSlot) - 2, getHotbarSlotTopLeftY(graphics, selectedSlot) - 2, 24, 23
 		);
 
-		context.blitSprite( // draw bottom border using top border of selection texture
-      renderPipeline,
+		graphics.blitSprite( // draw bottom border using top border of selection texture
+			guiPipeline,
 			HOTBAR_SELECTION_SPRITE,
 			24, 23,
 			0, 0,
-			getHotbarSlotTopLeftX(context, selectedSlot) - 2, getHotbarSlotTopLeftY(context, selectedSlot) + HOTBAR_SLOT_SIZE + 1,
+			getHotbarSlotTopLeftX(graphics, selectedSlot) - 2, getHotbarSlotTopLeftY(graphics, selectedSlot) + HOTBAR_SLOT_SIZE + 1,
 			24, 1
 		);
 	}
 
-	@ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0), index = 1)
-	private int modifyRenderHotbarItemX(GuiGraphicsExtractor context, int _x, int _y, DeltaTracker _tickCounter, Player _player, ItemStack _stack, int seed) {
+	@ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0), index = 1)
+	private int modifyRenderHotbarItemX(GuiGraphicsExtractor context, int _x, int _y, Player _player, ItemStack _stack, int seed) {
 		int itemIndex = seed - 1; // could also be something like (x - context.guiWidth() / 2 + 90 - 2) / 20
 		return getHotbarItemTopLeftX(context, itemIndex);
 	}
 
-	@ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0), index = 2)
-	private int modifyRenderHotbarItemY(GuiGraphicsExtractor context, int _x, int _y, DeltaTracker _tickCounter, Player _player, ItemStack _stack, int seed) {
+	@ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0), index = 2)
+	private int modifyRenderHotbarItemY(GuiGraphicsExtractor context, int _x, int _y, Player _player, ItemStack _stack, int seed) {
 		int itemIndex = seed - 1; // could also be something like (x - context.guiWidth() / 2 + 90 - 2) / 20
 		return getHotbarItemTopLeftY(context, itemIndex);
 	}
@@ -229,7 +228,7 @@ public abstract class HudMixin {
 			from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I", ordinal = 4)
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0)
 	)
 	private void modifyOffhandSlotLeft(Args args){
 		if (this.isBottomMiddle()) {
@@ -243,7 +242,7 @@ public abstract class HudMixin {
 			from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I", ordinal = 4)
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1)
 	)
 	private void modifyOffhandSlotRight(Args args){
 		if (this.isBottomMiddle()) {
@@ -255,10 +254,10 @@ public abstract class HudMixin {
 
 	@ModifyArgs(method = "extractItemHotbar",
 		slice = @Slice(
-			from = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0),
+			from = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;attackIndicator()Lnet/minecraft/client/OptionInstance;")
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 1)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 1)
 	)
 	private void modifyOffhandItemLeft(Args args){
 		if (this.isBottomMiddle()) {
@@ -268,10 +267,10 @@ public abstract class HudMixin {
 	}
 	@ModifyArgs(method = "extractItemHotbar",
 		slice = @Slice(
-			from = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0),
+			from = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0),
 			to = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;attackIndicator()Lnet/minecraft/client/OptionInstance;")
 		),
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 2)
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 2)
 	)
 	private void modifyOffhandItemRight(Args args){
 		if (this.isBottomMiddle()) {
