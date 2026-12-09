@@ -99,8 +99,9 @@ modrinth {
 	projectId = '3x3-customizable-hotbar'
 	versionNumber = project.mod_version
 	uploadFile = jar
-	gameVersions = ['26.3']
+	gameVersions = ['26.4']
 	loaders = ['fabric']
+	changelog = ""
 	dependencies {
 		required.project 'fabric-api'
 		required.project 'cloth-config'
